@@ -43,7 +43,7 @@ Time twenty deflections by pressing Space, tapping or pressing gamepad A when th
 
 Use the exported `boss.zip`. The build runs in a temporary project copy. It replaces the engine's inline launcher with two external scripts, packages the engine notices, disables persistent storage and uses a single thread. The default Godot audio worklet fails inside the opaque frame. This starter uses a small Web Audio module for the bell. Keep it alongside the GDScript or replace both ends of the sound callback together. Open the game through the SDK harness for the parent handshake.
 
-**Preview limitation.** This build is about 10 MB zipped and 32 MB unpacked. It exceeds the current hosted 4 MB fallback. Local play and validation do not guarantee admission to the site. The four-times-slowed upload check has missed the five-second load target and the 30 fps floor on this build. Keep these gates in place when adapting it.
+**Preview limitation.** This build is about 10 MB zipped and 32 MB unpacked. It exceeds the hosted 4 MB fallback. A local R2 test with streamed WebAssembly passed the five-second startup and 30 fps checks under fourfold CPU slowdown. Earlier runs with buffered responses missed one or both targets. Check your own exported archive on the target host before publishing.
 
 ## The contract
 
