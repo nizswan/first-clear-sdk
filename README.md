@@ -85,3 +85,32 @@ Red Orbit separates its 60 Hz simulation from rendering. Its transitions use cod
 The platform recognizes the exact reviewed Red Orbit build. It hashes every path and file, including the manifest, and uses its own copy of the reviewed rules to simulate the run. Setting `deterministic` does not grant verification. A modified build needs separate review and a matching server implementation before it can earn a Verified result. Use the frozen lockfile for reproducible builds. All uploads still require a creator clear and approval.
 
 MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) if a coding agent is doing the building.
+
+## Creator trophies
+
+Add up to 24 optional trophies in boss.json. The Upload screen can also edit this set before submission. A definition has a stable lowercase id, a display name up to 40 characters and a rule. Each name, id and condition must be unique in this build. Every trophy requires a ranked win. An award is permanent for that player and build, gives no power or rare loot, and is marked unverified if the run was not re-simulated. Practice, creator and automated attempts never earn trophies.
+
+```json
+{
+  "supportsNoTop": true,
+  "trophies": [
+    {"id":"redline","name":"Redline","rule":"hard"},
+    {"id":"unburdened","name":"Travel Light","rule":"noTop"},
+    {"id":"quick","name":"Quick Work","rule":"seconds","value":75}
+  ]
+}
+```
+
+| Rule | Condition in addition to winning |
+|---|---|
+| clear | Any ranked win |
+| hard | Select Hard and take at most 25 damage out of 100 |
+| noTop, hardNoTop | Start with the top removed, optionally combine with Hard |
+| flawless | Take zero damage |
+| seconds | Finish within 1–180 seconds, at least one quarter of expectedSeconds |
+| damage, brink | Take at most 1–99 damage, or finish with at most 1–99 health left |
+| hits, phases | Use at most 1–100 hits, or reach phase 2–100 |
+| finish | Deal at least 1–100 damage on the last hit |
+| equipment | Carry exactly 1 or 2 platform items in Open or Vault mode |
+
+The seconds, damage, brink, hits, phases, finish and equipment rules use an integer value. Pick achievable numbers for your rules. For example, Open always supplies two items. The platform binds challenge options to the attempt and evaluates the accepted event log. Going over the Hard limit still allows a standard clear. Keep the same simulation and damage units for all options. The SDK provides boolean hard and noTop fields in the start callback. Only set supportsNoTop if the game renders the change. See templates/phaser, where the jacket is removed over a base layer. Trophies do not require additional iframe messages.

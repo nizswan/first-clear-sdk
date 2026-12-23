@@ -1,1 +1,40 @@
-{"id": "stone-golem-2d", "title": "Stone Golem", "hook": "It always warns you first.", "dimension": "2d", "engine": "Phaser 3.90", "entry": "index.html", "expectedSeconds": 60, "kitMode": "Locked", "allowedItemTags": [], "powerCap": 0, "ageRating": "E", "controls": "Shift or tap left to dodge. Space or tap right to strike. Strike while its eyes are blue.", "deterministic": false, "credits": "Your name, original code and art", "aiDisclosure": "Say here how AI was used, or None"}
+{
+  "id": "stone-golem-2d",
+  "title": "Stone Golem",
+  "hook": "It always warns you first.",
+  "dimension": "2d",
+  "engine": "Phaser 3.90",
+  "entry": "index.html",
+  "expectedSeconds": 60,
+  "kitMode": "Locked",
+  "allowedItemTags": [],
+  "powerCap": 0,
+  "ageRating": "E",
+  "controls": "Shift or tap left to dodge. Space or tap right to strike. Strike while its eyes are blue.",
+  "deterministic": false,
+  "credits": "Your name, original code and art",
+  "aiDisclosure": "Say here how AI was used, or None",
+  "trophies": [
+    {
+      "id": "debut",
+      "name": "First Light",
+      "rule": "clear"
+    },
+    {
+      "id": "hard",
+      "name": "Under Pressure",
+      "rule": "hard"
+    },
+    {
+      "id": "clean",
+      "name": "Untouched",
+      "rule": "flawless"
+    },
+    {
+      "id": "light",
+      "name": "Travel Light",
+      "rule": "noTop"
+    }
+  ],
+  "supportsNoTop": true
+}

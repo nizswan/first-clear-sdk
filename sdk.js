@@ -14,7 +14,7 @@ window.addEventListener('message',({source,data})=>{
  if(announced&&!started&&data.nonce===nonce&&data.type==='start'&&Number.isInteger(data.seed)&&Array.isArray(data.loadout)){
   started=true
   emit('start')
-  begin({seed:data.seed,loadout:data.loadout,...(Array.isArray(data.replay)?{replay:data.replay}:{})})
+  begin({seed:data.seed,loadout:data.loadout,hard:data.hard===true,noTop:data.noTop===true,...(Array.isArray(data.replay)?{replay:data.replay}:{})})
  }
 })
 export const sdk={
