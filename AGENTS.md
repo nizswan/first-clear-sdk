@@ -1,2 +1,17 @@
-# From one sentence to one boss
-Treat the sentence as the mechanic and art brief. Clone example to a sibling folder. Change id, title, hook, controls, credits and disclosure in boss.json. Keep the complete schema. Write a readable silhouette and one attack with a 400 ms or longer warning. At half health add a second pattern. Aim for 60 to 180 seconds. Use pointer and keyboard equivalents and fair cooldowns. Start the clock only after sdk.start receives seed and loadout. Emit positive integer percentages totaling 100 before a win. Record inputs with relative timestamps. Call inputLog before finishing. Only mark deterministic if the run can be reproduced exactly. No network assets or inline JavaScript. Run pnpm build <folder>, pnpm validate and adapt scripts/test.mjs to your controls. Verify a real win and a real loss, then deliver boss.zip and disclose test gaps. Never bypass creator proof or moderation.
+# Building a boss from one sentence
+
+Read the sentence as both the mechanic and the art direction. Find the one tension in it and build the fight around that.
+
+1. Copy `example` to a new folder. Keep the split: `fight.js` holds rules with a fixed 60 Hz tick and no drawing, `main.js` draws and talks to the SDK.
+2. Rewrite every field in `boss.json`. The `id` must be new.
+3. Design one attack that forces movement and one that punishes it. Each needs a warning of at least 24 ticks (400 ms) that shows the exact area it will hit.
+4. At half health add a combination or a faster rhythm, and call `sdk.phase(2)`.
+5. Report damage in whole percentages that total exactly 100 before `sdk.win()`. Log inputs with ticks and call `sdk.inputLog(log)` before the result.
+6. Give the boss a silhouette that reads at 100 px, react visibly to every hit, and keep the player the brightest small thing on screen.
+7. Support keyboard and touch. Start the clock only inside `sdk.start`.
+
+Never load anything from the network, add inline scripts, or claim `deterministic` unless the same seed and inputs give the same result every time.
+
+Check it: write a pilot like `scripts/pilot.mjs` that reacts no faster than 12 ticks, confirm it can win in 60 to 180 seconds and that standing still loses. Then run `pnpm build <folder>` and `pnpm test`, with the play section of `scripts/test.mjs` changed to your controls. Look at screenshots of a real fight before calling it finished.
+
+Deliver `boss.zip` and say plainly what you did not test. Do not try to get around the creator clear or the review.

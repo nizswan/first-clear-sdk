@@ -2,3 +2,5 @@ node_modules
 dist
 *.zip
 .env*
+._*
+.DS_Store
