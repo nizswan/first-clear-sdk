@@ -15,3 +15,5 @@ Never load anything from the network, add inline scripts, or claim `deterministi
 Check it: write a pilot like `scripts/pilot.mjs` that reacts no faster than 12 ticks, confirm it can win in 60 to 180 seconds and that standing still loses. Then run `pnpm build <folder>` and `pnpm test`, with the play section of `scripts/test.mjs` changed to your controls. Look at screenshots of a real fight before calling it finished.
 
 Deliver `boss.zip` and say plainly what you did not test. Do not try to get around the creator clear or the review.
+
+For a Godot request, copy `templates/godot`, retain the single-threaded Web preset and use the same `pnpm build <folder>` command. Keep the signed attempt handshake separate from the game clock. Do not start until the callback receives the seed and loadout. Route sound through an external script with a user gesture. Test both outcomes and run the site's phone checks before claiming the upload is ready.

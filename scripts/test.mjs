@@ -5,19 +5,19 @@ import { readFileSync, mkdirSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { validate } from '../validator.js'
-const { manifest, files } = validate(readFileSync('boss.zip')), app = 'https://app.invalid', base = 'https://files.invalid/', type = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', json: 'application/json' }
+const { manifest, files } = validate(readFileSync('boss.zip')), app = 'https://app.invalid', base = 'https://files.invalid/', type = { wasm:'application/wasm', html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', json: 'application/json' }
 const csp = `sandbox allow-scripts; default-src 'none'; script-src ${base} 'wasm-unsafe-eval'; style-src 'unsafe-inline' ${base}; connect-src ${base}; img-src data: blob: ${base}; font-src ${base}; media-src blob: ${base}`
-const browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 640, height: 400 } })
+const browser = await chromium.launch({args: process.platform==='darwin'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:[]}), context = await browser.newContext({ viewport: { width: 640, height: 400 } })
 const flyer = readFileSync('scripts/pilot.mjs', 'utf8').replace(/^import.*$/m, 'const ORBIT=[.56,.86],gap=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))').replace('export function', 'function')
-async function load() {
-  const page = await context.newPage(); page.on('pageerror', e => { throw e })
+async function load(width=640,height=400) {
+  const page = await context.newPage(); await page.setViewportSize({width,height}); page.on('pageerror', e => { throw e })
   await page.route('**/*', route => {
-    const url = route.request().url(); if (url === app + '/') return route.fulfill({ contentType: 'text/html', body: '<style>*{margin:0;border:0}</style><iframe sandbox="allow-scripts" width="640" height="400"></iframe>' })
+    const url = route.request().url(); if (url === app + '/') return route.fulfill({ contentType: 'text/html', body: `<style>*{margin:0;border:0}</style><iframe sandbox="allow-scripts" width="${width}" height="${height}"></iframe>` })
     const name = url.startsWith(base) && url.slice(base.length); if (!files[name]) return route.abort()
     return route.fulfill({ body: Buffer.from(files[name]), contentType: type[name.split('.').pop()] || 'application/octet-stream', headers: { 'Access-Control-Allow-Origin': '*', 'Content-Security-Policy': csp } })
   })
   await page.goto(app + '/')
-  await page.evaluate(url => { const frame = document.querySelector('iframe'), nonce = crypto.randomUUID(); window.events = []; onmessage = e => { if (e.source !== frame.contentWindow || e.origin !== 'null' || e.data?.nonce !== nonce) return; events.push([e.data.type, e.data.data]); if (e.data.type === 'ready') e.source.postMessage({ type: 'start', fc: 1, seed: 7, loadout: [], nonce }, '*') }; frame.onload = () => frame.contentWindow.postMessage({ fc: 1, type: 'init', nonce }, '*'); frame.src = url }, base + manifest.entry)
+  await page.evaluate(url => { const frame = document.querySelector('iframe'), nonce = crypto.randomUUID(); window.events = []; onmessage = e => { if (e.source !== frame.contentWindow || e.origin !== 'null' || e.data?.nonce !== nonce) return; events.push([e.data.type, e.data.data]); if (e.data.type==='start') window.startedAt=performance.now(); if (e.data.type === 'ready') e.source.postMessage({ type: 'start', fc: 1, seed: 7, loadout: [], nonce }, '*') }; frame.onload = () => frame.contentWindow.postMessage({ fc: 1, type: 'init', nonce }, '*'); frame.src = url }, base + manifest.entry)
   await page.waitForFunction(() => events.some(e => e[0] === 'start'), null, { timeout: 8000 }); return page
 }
 const over = page => page.waitForFunction(() => events.find(e => e[0] === 'win' || e[0] === 'lose')?.[0], null, { timeout: 120000 }).then(h => h.jsonValue())
@@ -27,10 +27,39 @@ function check(events, result) {
   if (result === 'win') assert.equal(sum('hit'), 100); else assert.equal(sum('damage'), 100)
 }
 try {
-  const [win, lose] = await Promise.all([load(), load()]), frame = win.frames()[1]
+  const bell=manifest.id==='eclipse-bell'
+  const [win, lose] = await Promise.all(bell?[load(390,844),load(1440,900)]:[load(),load()]), frame = win.frames()[1]
   assert.deepEqual(await frame.evaluate(async () => { let cookie = false, parentRead = false, network = false, storage = false; try { cookie = typeof document.cookie === 'string' } catch {} try { parentRead = !!parent.document.body } catch {} try { storage = !!localStorage } catch {} try { await fetch('https://example.org/', { mode: 'no-cors' }); network = true } catch {} return { cookie, parentRead, storage, network } }), { cookie: false, parentRead: false, storage: false, network: false })
   console.log('isolation: no cookies, no storage, no parent page, no network')
-  if (manifest.id !== 'red-orbit') { console.log('SDK handshake works. Add your own play test here.'); process.exit(0) }
+  if (bell) {
+    const waitUntil=async seconds=>win.evaluate(s=>new Promise(r=>setTimeout(r,Math.max(0,window.startedAt+s*1000-performance.now()))),seconds)
+    await win.bringToFront()
+    // Focus the opaque iframe and unlock Web Audio before the first timed strike.
+    await waitUntil(0.7)
+    await win.mouse.click(195,422)
+    await waitUntil(1.8)
+    await win.screenshot({path:'dist/eclipse-mobile.png'})
+    await lose.screenshot({path:'dist/eclipse-desktop.png'})
+    await win.bringToFront()
+    for(let i=1;i<=20;i++){
+      await waitUntil(i<=10 ? i*3.5 : 35+(i-10)*2.8)
+      await win.mouse.click(195,422)
+      await win.waitForFunction(n=>events.filter(e=>e[0]==='hit').length>=n,i,{timeout:1250}).catch(()=>{throw Error('Missed strike '+i)})
+    }
+    for(const [page,outcome] of [[win,'win'],[lose,'lose']]){
+      assert.equal(await over(page),outcome)
+      const events=await page.evaluate(()=>window.events)
+      check(events,outcome)
+      if(outcome==='win'){
+        assert.equal(events.at(-2)[1].length,21)
+        assert(events.some(([k,n])=>k==='phase'&&n===2))
+      }
+    }
+    console.log('Eclipse Bell passed a real 63-second clear, phase change, input log and idle defeat')
+    await browser.close()
+    process.exit(0)
+  }
+  if (manifest.id !== 'red-orbit') { console.log('SDK handshake works. Add your own play test here.'); await browser.close(); process.exit(0) }
   await frame.evaluate(`{${flyer};let was=0,cool=0;const key=(t,code)=>window['on'+t](new KeyboardEvent(t,{code}));setInterval(()=>{const s=game.state;if(!game.live)return;const p=pilot(s);if(p.move!==was){if(was)key('keyup',was<0?'ArrowLeft':'ArrowRight');if(p.move)key('keydown',p.move<0?'ArrowLeft':'ArrowRight');was=p.move}if(p.swap&&--cool<0){key('keydown','Space');cool=9}},16)}`)
   if (process.env.GIF) {
     await win.waitForFunction(() => events.filter(e => e[0] === 'hit').length > 44, null, { timeout: 60000 }); rmSync('dist/frames', { recursive: true, force: true }); mkdirSync('dist/frames', { recursive: true })

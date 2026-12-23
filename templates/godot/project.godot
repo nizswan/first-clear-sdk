@@ -1,6 +1,12 @@
 config_version=5
 [application]
-config/name="Orbit"
+config/name="Eclipse Bell"
 run/main_scene="res://main.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.03,0.04,0.06,1)
+[display]
+window/size/viewport_width=390
+window/size/viewport_height=844
 [rendering]
 renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

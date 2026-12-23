@@ -1,1 +1,10 @@
-{"id":"godot-orbit","title":"Red Orbit","hook":"Break the orbit before the sun sets.","dimension":"2d","engine":"godot","entry":"index.html","expectedSeconds":15,"kitMode":"Locked","allowedItemTags":[],"powerCap":0,"ageRating":"E","controls":"Tap the arena or press Space to strike it 20 times.","deterministic":false,"credits":"First Clear Studio, original code and shapes","aiDisclosure":"Created with AI assistance"}
+{
+  "id": "eclipse-bell",
+  "title": "Eclipse Bell",
+  "hook": "Return twenty pulses before the sun breaks your shield.",
+  "dimension": "2d", "engine": "Godot 4", "entry": "index.html",
+  "expectedSeconds": 63, "kitMode": "Locked", "allowedItemTags": [], "powerCap": 0,
+  "ageRating": "E", "controls": "Tap, press Space or gamepad A when the turquoise ring meets the white ring.",
+  "deterministic": false, "credits": "First Clear Studio. Made with Godot Engine, godotengine.org/license.",
+  "aiDisclosure": "Original code and art created with AI assistance."
+}

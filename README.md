@@ -27,9 +27,23 @@ Start your own from a copy of `example` (Canvas) or a starter:
 | --- | --- |
 | Phaser, 2D | `pnpm build templates/phaser` |
 | Three.js, 3D | `pnpm build templates/three` |
-| Godot 4 | Open `templates/godot`, export for Web, zip the result |
+| Godot 4 | `pnpm build templates/godot` |
 
-The Godot starter has not been export-tested yet. A Godot web build is also larger than the 4 MB upload limit in the current preview.
+### Eclipse Bell in Godot 4
+
+Use the standard [Godot 4.8 editor](https://godotengine.org/download/) and its matching Web export templates. Put `godot` on PATH or set `GODOT` to the executable. If you use a standalone release template, set `GODOT_WEB_TEMPLATE` to the matching `web_nothreads_release.zip`. Run these commands from the SDK directory.
+
+```sh
+pnpm build templates/godot
+pnpm validate
+pnpm test
+```
+
+Time twenty deflections by pressing Space, tapping or pressing gamepad A when the rings meet. The second phase speeds up after ten returns. Four misses break your shield. The browser test plays to both outcomes and saves 390×844 and 1440×900 screenshots in `dist/`.
+
+Use the exported `boss.zip`. The build runs in a temporary project copy. It replaces the engine's inline launcher with two external scripts, packages the engine notices, disables persistent storage and uses a single thread. The default Godot audio worklet fails inside the opaque frame. This starter uses a small Web Audio module for the bell. Keep it alongside the GDScript or replace both ends of the sound callback together. Open the game through the SDK harness for the parent handshake.
+
+**Preview limitation.** This build is about 10 MB zipped and 32 MB unpacked. It exceeds the current hosted 4 MB fallback. Local play and validation do not guarantee admission to the site. The four-times-slowed upload check has missed the five-second load target and the 30 fps floor on this build. Keep these gates in place when adapting it.
 
 ## The contract
 
