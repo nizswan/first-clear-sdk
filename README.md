@@ -16,7 +16,7 @@ cd first-clear-sdk
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm build        # bundles example/ into boss.zip and validates it
-pnpm test         # plays it in the same sandbox the site uses
+pnpm test         # plays a clear, defeat and same-input replay in an opaque sandbox
 ```
 
 Then upload `boss.zip` at [first-clear.cristianlegendary.workers.dev/upload](https://first-clear.cristianlegendary.workers.dev/upload).
@@ -76,6 +76,12 @@ sdk.lose()
 - No inline scripts. The whole zip must be under 50 MB. The current preview accepts up to 45 files and 4 MB.
 - Use only work you made or that is CC0. List it in `credits`, and say how AI was used in `aiDisclosure`.
 - You have to beat your own boss before anyone else can play it. A person approves it after that.
-- Clears of uploaded bosses are marked unverified, because the site cannot re-simulate your engine. They never award rare loot.
+- Uploaded games stay unverified until a trusted server implementation can reproduce their results. An unverified boss can only drop Common rewards.
+
+## Deterministic replays
+
+Red Orbit separates its 60 Hz simulation from rendering. Its transitions use codes 1 and 2 for pressing left and right, 11 and 12 for releasing them, and 3 for a lane change. The replay decoder consumes each transition just before the corresponding tick. A replay supplies the original seed and input log through the optional `replay` property of the start callback. Ignore live controls in that mode. The play test feeds the recorded victory into a second browser frame, tries to interfere with a click and compares every event and the final tick.
+
+The platform recognizes the exact reviewed Red Orbit build. It hashes every path and file, including the manifest, and uses its own copy of the reviewed rules to simulate the run. Setting `deterministic` does not grant verification. A modified build needs separate review and a matching server implementation before it can earn a Verified result. Use the frozen lockfile for reproducible builds. All uploads still require a creator clear and approval.
 
 MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) if a coding agent is doing the building.

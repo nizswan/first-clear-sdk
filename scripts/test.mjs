@@ -9,7 +9,7 @@ const { manifest, files } = validate(readFileSync('boss.zip')), app = 'https://a
 const csp = `sandbox allow-scripts; default-src 'none'; script-src ${base} 'wasm-unsafe-eval'; style-src 'unsafe-inline' ${base}; connect-src ${base}; img-src data: blob: ${base}; font-src ${base}; media-src blob: ${base}`
 const browser = await chromium.launch({args: process.platform==='darwin'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:[]}), context = await browser.newContext({ viewport: { width: 640, height: 400 } })
 const flyer = readFileSync('scripts/pilot.mjs', 'utf8').replace(/^import.*$/m, 'const ORBIT=[.56,.86],gap=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))').replace('export function', 'function')
-async function load(width=640,height=400) {
+async function load(width=640,height=400,replay) {
   const page = await context.newPage(); await page.setViewportSize({width,height}); page.on('pageerror', e => { throw e })
   await page.route('**/*', route => {
     const url = route.request().url(); if (url === app + '/') return route.fulfill({ contentType: 'text/html', body: `<style>*{margin:0;border:0}</style><iframe sandbox="allow-scripts" width="${width}" height="${height}"></iframe>` })
@@ -17,7 +17,7 @@ async function load(width=640,height=400) {
     return route.fulfill({ body: Buffer.from(files[name]), contentType: type[name.split('.').pop()] || 'application/octet-stream', headers: { 'Access-Control-Allow-Origin': '*', 'Content-Security-Policy': csp } })
   })
   await page.goto(app + '/')
-  await page.evaluate(url => { const frame = document.querySelector('iframe'), nonce = crypto.randomUUID(); window.events = []; onmessage = e => { if (e.source !== frame.contentWindow || e.origin !== 'null' || e.data?.nonce !== nonce) return; events.push([e.data.type, e.data.data]); if (e.data.type==='start') window.startedAt=performance.now(); if (e.data.type === 'ready') e.source.postMessage({ type: 'start', fc: 1, seed: 7, loadout: [], nonce }, '*') }; frame.onload = () => frame.contentWindow.postMessage({ fc: 1, type: 'init', nonce }, '*'); frame.src = url }, base + manifest.entry)
+  await page.evaluate(({url,replay}) => { const frame = document.querySelector('iframe'), nonce = crypto.randomUUID(); window.events = []; onmessage = e => { if (e.source !== frame.contentWindow || e.origin !== 'null' || e.data?.nonce !== nonce) return; events.push([e.data.type, e.data.data]); if (e.data.type==='start') window.startedAt=performance.now(); if (e.data.type === 'ready') e.source.postMessage({ type: 'start', fc: 1, seed: 7, loadout: [], replay, nonce }, '*') }; frame.onload = () => frame.contentWindow.postMessage({ fc: 1, type: 'init', nonce }, '*'); frame.src = url }, {url:base+manifest.entry,replay})
   await page.waitForFunction(() => events.some(e => e[0] === 'start'), null, { timeout: 8000 }); return page
 }
 const over = page => page.waitForFunction(() => events.find(e => e[0] === 'win' || e[0] === 'lose')?.[0], null, { timeout: 120000 }).then(h => h.jsonValue())
@@ -69,4 +69,13 @@ try {
   await lose.frames()[1].locator('canvas').click({ position: { x: 320, y: 200 } })
   assert.equal(await over(lose), 'lose'); check(await lose.evaluate(() => events), 'lose'); console.log('a player who stands still loses')
   assert.equal(await over(win), 'win'); const events = await win.evaluate(() => events); check(events, 'win'); console.log('a flown run wins:', events.length, 'events,', (await frame.evaluate(() => game.state.t / 60)).toFixed(0), 'seconds')
+  const original=await frame.evaluate(()=>game.state.t)
+  const recording=await load(390,844,events.at(-2)[1])
+  await recording.waitForTimeout(1500)
+  await recording.screenshot({path:'dist/replay-phone.png'})
+  await recording.mouse.click(195,422)
+  assert.equal(await over(recording),'win')
+  assert.equal(await recording.frames()[1].evaluate(()=>game.state.t),original)
+  assert.deepEqual(await recording.evaluate(()=>events),events)
+  console.log('Recorded seed and inputs reproduced all events and the terminal tick')
 } finally { await browser.close() }

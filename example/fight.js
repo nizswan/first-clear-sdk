@@ -31,3 +31,26 @@ export function step(s, move, swap) {
   }
   s.attacks = s.attacks.filter(q => s.t - q.at < q.warn + q.live + 12)
 }
+
+// Read all transitions for one tick, preserving order when two pointers change together.
+// The same decoder drives verification and watch mode.
+export function playback(log) {
+  let next = 0, left = 0, right = 0
+  return {
+    tick(s) {
+      let swap = false
+      while (next < log.length && log[next][0] === s.t) {
+        const code = log[next++][1]
+        if (code === 3) swap = true
+        else if (code === 1 && !left) left = 1
+        else if (code === 11 && left) left = 0
+        else if (code === 2 && !right) right = 1
+        else if (code === 12 && right) right = 0
+        else return false
+      }
+      step(s, right - left, swap)
+      return true
+    },
+    done: () => next === log.length
+  }
+}

@@ -1,12 +1,12 @@
 import { sdk } from '../sdk.js'
-import { begin, step, ORBIT, WARN } from './fight.js'
+import { begin, step, playback, ORBIT, WARN } from './fight.js'
 const canvas = document.querySelector('canvas'), c = canvas.getContext('2d'), TAU = Math.PI * 2
-let s = begin(1), live = false, log = [], held = { left: 0, right: 0 }, swap = false, acc = 0, was = 0, shake = 0, flash = 0, lag = 100, bits = [], trail = [], W, H, R, X, Y, ready = false
+let watch, s = begin(1), live = false, log = [], held = { left: 0, right: 0 }, swap = false, acc = 0, was = 0, shake = 0, flash = 0, lag = 100, bits = [], trail = [], W, H, R, X, Y, ready = false
 
 // ---- input. Everything the player does is logged with its tick, which is what the platform asks for.
 const note = code => { if (live && log.length < 3900) log.push([s.t, code]) }
-const turn = (side, on) => { if (held[side] === on) return; held[side] = on; note((side === 'left' ? 1 : 2) + (on ? 0 : 10)) }
-const change = () => { swap = true; note(3) }
+const turn = (side, on) => { if (!live || watch || log.length >= 3900 || held[side] === on) return; held[side] = on; note((side === 'left' ? 1 : 2) + (on ? 0 : 10)) }
+const change = () => { if (!live || watch || log.length >= 3900) return; swap = true; note(3) }
 onkeydown = e => { if (e.repeat) return; if (e.code === 'ArrowLeft' || e.code === 'KeyA') turn('left', 1); if (e.code === 'ArrowRight' || e.code === 'KeyD') turn('right', 1); if (e.code === 'Space') { e.preventDefault(); change() } audio() }
 onkeyup = e => { if (e.code === 'ArrowLeft' || e.code === 'KeyA') turn('left', 0); if (e.code === 'ArrowRight' || e.code === 'KeyD') turn('right', 0) }
 const touches = new Map()
@@ -20,7 +20,7 @@ const tone = (type, f0, f1, len, vol) => { if (!ac) return; const o = ac.createO
 const SOUND = { hit: () => tone('triangle', 520, 180, 0.09, 0.12), swap: () => tone('sine', 240, 620, 0.12, 0.14), fire: () => tone('sawtooth', 150, 40, 0.4, 0.16), hurt: () => tone('square', 210, 38, 0.45, 0.2), phase: () => tone('sawtooth', 60, 340, 0.9, 0.2), win: () => [0, 130, 260, 420].forEach((d, i) => setTimeout(() => tone('triangle', [392, 494, 587, 784][i], [392, 494, 587, 784][i], 0.5, 0.2), d)), lose: () => tone('sawtooth', 160, 30, 1.1, 0.22) }
 
 // ---- platform
-sdk.start(({ seed }) => { s = begin(seed); live = true; log = []; lag = 100; bits = []; trail = []; acc = 0; held.left = held.right = 0 })
+sdk.start(({ seed, replay }) => { s = begin(seed); live = true; swap = false; log = replay || []; watch = replay ? playback(replay) : null; lag = 100; bits = []; trail = []; acc = 0; held.left = held.right = 0 })
 function report() {
   for (const e of s.ev) {
     SOUND[e]?.()
@@ -73,7 +73,7 @@ function ship(t) {
 let end = 0
 function paint(now) {
   const dt = Math.min(60, now - was || 16); was = now; const t = now / 1000
-  if (live) { acc += dt; while (acc >= 1000 / 60 && live) { acc -= 1000 / 60; step(s, held.right - held.left, swap); swap = false; report(); if (!live) end = now } }
+  if (live) { acc += dt; while (acc >= 1000 / 60 && live) { acc -= 1000 / 60; if (watch) watch.tick(s); else step(s, held.right - held.left, swap); swap = false; report(); if (!live) end = now } }
   shake *= 0.88; flash *= 0.86; lag += (s.hp - lag) * 0.08
   const g = c.createRadialGradient(X, Y, 0, X, Y, Math.hypot(W, H) * 0.62); g.addColorStop(0, s.phase === 2 ? '#4a0d14' : '#35101a'); g.addColorStop(0.5, '#170811'); g.addColorStop(1, '#070308'); c.fillStyle = g; c.fillRect(0, 0, W, H)
   for (const [x, y, r, big] of stars) { const a = 0.35 + 0.4 * Math.abs(Math.sin(t * r + x * 40)); c.fillStyle = `rgba(255,${big ? 200 : 226},${big ? 170 : 230},${a})`; c.fillRect(((x + t * 0.0012 * r) % 1) * W, y * H, r * 1.3, r * 1.3) }

@@ -17,3 +17,5 @@ Check it: write a pilot like `scripts/pilot.mjs` that reacts no faster than 12 t
 Deliver `boss.zip` and say plainly what you did not test. Do not try to get around the creator clear or the review.
 
 For a Godot request, copy `templates/godot`, retain the single-threaded Web preset and use the same `pnpm build <folder>` command. Keep the signed attempt handshake separate from the game clock. Do not start until the callback receives the seed and loadout. Route sound through an external script with a user gesture. Test both outcomes and run the site's phone checks before claiming the upload is ready.
+
+For a deterministic design, use fixed ticks and a seeded random stream. Store ordered transitions before each tick. Make a second run using only those transitions and the seed. Compare its events and terminal state against the first run and test that live input has no effect during playback. A successful local replay does not grant server verification to a new build.
