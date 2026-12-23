@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Clear · Local practice</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #11121a; color: #fff7e6; font: 15px/1.4 system-ui; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto }
+  header, footer { display: flex; flex-wrap: wrap; align-items: center; padding: 12px 18px; gap: 10px }
+  strong { margin-right: auto }
+  input, button { background: #252739; border: 1px solid #555769; font: inherit; color: inherit; padding: 6px 10px; border-radius: 5px }
+  input { width: 8em }
+  button { cursor: pointer }
+  button:first-of-type { color: #091421; background: #75ffe4; font-weight: bold }
+  main { min-height: 0; background: #050509; display: flex; justify-content: center }
+  iframe { border: 0; width: 100%; height: 100% }
+  .phone { max-width: 390px; max-height: 844px }
+  footer { color: #c3c3cd }
+  output { color: #75ffe4; margin-right: auto; font-family: monospace }
+</style>
+<header>
+  <strong>First Clear · Local practice</strong>
+  <label>Seed <input type="number" min="0" max="4294967295" value="7" required></label>
+  <button id="restart">Restart</button>
+  <button id="size">Phone width</button>
+</header>
+<main><iframe title="Local practice" sandbox="allow-scripts" allow="gamepad"></iframe></main>
+<footer><output>Loading…</output><span></span></footer>
+<script type="module" src="/preview-client.mjs"></script>
+</html>

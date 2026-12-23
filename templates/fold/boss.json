@@ -1,0 +1,35 @@
+{
+  "id": "fourth-door",
+  "title": "Fourth Door",
+  "hook": "Walk the edges of a tesseract to close twenty ruptures.",
+  "dimension": "4d",
+  "engine": "Canvas",
+  "entry": "index.html",
+  "expectedSeconds": 130,
+  "kitMode": "Locked",
+  "allowedItemTags": [],
+  "powerCap": 0,
+  "ageRating": "E",
+  "controls": "Press X, Y, Z or W or tap an axis to flip its sign. Match all four signs on the target before the ring closes.",
+  "deterministic": true,
+  "credits": "First Clear Studio, original code and art",
+  "aiDisclosure": "Code and artwork created with AI assistance",
+  "trophies": [
+    {
+      "id": "return",
+      "name": "Full Circle",
+      "rule": "clear"
+    },
+    {
+      "id": "perfect",
+      "name": "No Scratches",
+      "rule": "flawless"
+    },
+    {
+      "id": "last-edge",
+      "name": "Last Edge",
+      "rule": "phases",
+      "value": 4
+    }
+  ]
+}

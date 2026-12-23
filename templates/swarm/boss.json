@@ -1,0 +1,29 @@
+{
+  "id": "queen-static",
+  "title": "Queen Static",
+  "hook": "Turn your shield into a mirror. Send the swarm back to its queen.",
+  "dimension": "2d",
+  "engine": "Canvas",
+  "entry": "index.html",
+  "expectedSeconds": 66,
+  "kitMode": "Locked",
+  "allowedItemTags": [],
+  "powerCap": 0,
+  "ageRating": "E",
+  "controls": "Face the incoming swarm with an arrow key or tap its side of the arena. Only the nearest flock hits next.",
+  "deterministic": true,
+  "credits": "First Clear Studio, original code and art",
+  "aiDisclosure": "Code and artwork created with AI assistance",
+  "trophies": [
+    {
+      "id": "return",
+      "name": "Full Circle",
+      "rule": "clear"
+    },
+    {
+      "id": "perfect",
+      "name": "No Scratches",
+      "rule": "flawless"
+    }
+  ]
+}

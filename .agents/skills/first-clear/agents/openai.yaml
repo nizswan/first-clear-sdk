@@ -1,0 +1,4 @@
+interface:
+  display_name: "First Clear"
+  short_description: "Design, build and test a First Clear boss fight"
+  default_prompt: "Use $first-clear to make a playable boss fight from my idea and test both outcomes."

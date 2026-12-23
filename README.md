@@ -1,35 +1,84 @@
 # First Clear SDK
 
-Build a boss fight. Put it in front of real players. See the one number that matters: how many of them beat it.
+Build a playable boss encounter for [First Clear](https://first-clear.cristianlegendary.workers.dev). Bring a one-sentence idea, an existing game, or a coding agent. You choose the world, controls, pace and win condition. First Clear hosts the attempt, records clears and handles review.
+
+| [Tail Light](templates/drive) | [Queen Static](templates/swarm) | [Fourth Door](templates/fold) |
+| --- | --- | --- |
+| ![A car chasing a convoy along a sunset highway](docs/drive.png) | ![A directional shield surrounded by flocks](docs/swarm.png) | ![A projected tesseract and four axis controls](docs/fold.png) |
+| Steer through three stages | Turn back a continuous swarm | Solve four stages in 4D |
+
+## Give your agent a fight idea
+
+Clone the repo, then open **first-clear-sdk** as the project root in your coding agent.
+
+```sh
+git clone https://github.com/nizswan/first-clear-sdk.git
+cd first-clear-sdk
+```
+
+| Agent | How to start |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | Type `$first-clear` followed by your idea. The [project skill](.agents/skills/first-clear/SKILL.md) ships in the repo. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Type `/first-clear` followed by your idea. [CLAUDE.md](CLAUDE.md) imports the shared instructions. |
+| Other agents | Ask the agent to read [AGENTS.md](AGENTS.md) and [docs/design.md](docs/design.md), then give it your brief. The same commands work without an agent. |
+
+Try this brief or invent a format the starters don't cover.
+
+> Build a First Clear chase called Night Ferry. I drive a boat under a moving city. Each district changes how the tide steers me. Give me five phases with a quiet passage before the final sprint. Let me win by rescuing passengers. Test a clear and a loss on keyboard and touch, then return boss.zip.
+
+A two-phase duel is a useful default. One continuous encounter, a five-stage pursuit or a different structure works too. [See how to change phase counts, map objectives to progress and design slower fights](docs/design.md).
+
+## Make a playable copy
+
+Use Node 22.22+ and pnpm 11. Run everything from the SDK root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm new night-ferry drive
+pnpm play fights/night-ferry
+```
+
+Open the printed loopback URL. Try a seed, restart, or switch to phone width. The preview builds a local archive and runs it in a sandbox with an empty loadout. Press Ctrl+C to stop. Run again to rebuild after edits.
+
+Edit `fights/night-ferry/`. In the three new Canvas starters, fight.js holds the rules, main.js draws and handles controls, and pilot.js drives the tests. Update boss.json with the actual hook, controls, duration, credits and AI disclosure. The scaffold refuses to overwrite an existing folder.
+
+```sh
+pnpm build fights/night-ferry
+pnpm validate
+pnpm test fights/night-ferry
+```
+
+A build replaces dist/ and boss.zip. The test reads that ZIP. Passing a local project folder runs its trusted pilot with the optional Canvas adapter. For other engines run `pnpm test` without the folder. A **SMOKE ONLY** message means only startup and isolation were checked. Add your own play test for custom controls. See [testing details](docs/design.md#test-your-own-controls).
+
+## Choose a starter
+
+Use `pnpm new <id> <starter>` with a unique lowercase id. These are starting points. Any web engine compatible with the sandbox can use [sdk.js](sdk.js) directly.
+
+| Starter | What you get | Built-in test coverage on the original |
+| --- | --- | --- |
+| `drive` | Perspective highway chase, adjustable phase table | Keyboard, touch, loss and replay |
+| `swarm` | 2D arena, overlapping flocks, directional shield | Keyboard, touch, loss and replay |
+| `fold` | Four-dimensional movement, 130-second puzzle | Keyboard, touch, loss and replay |
+| `phaser` | 2D duel, optional jacket and trophies | Startup and isolation |
+| `three` | Lit 3D arena and a stone golem | Startup and isolation |
+| `orbit` | Red Orbit, Canvas movement and seeded replay | Real-time win, defeat and replay |
+| `godot` | Eclipse Bell, single-threaded Godot Web | Real-time clear and defeat with the editor setup below |
+
+Run `pnpm test:starters` for all three new games with accelerated animation clocks. Find screenshots in artifacts/. Run `pnpm test:preview` for a real-time browser check of the local preview. Both commands replace the current build. Run `pnpm build` and `pnpm test` for the original Red Orbit.
+
+<details>
+<summary>Watch Red Orbit in the sandbox</summary>
 
 ![Red Orbit, the example boss, played in the sandbox](gameplay.gif)
 
-Any engine that exports to the web works. The SDK is one small file, and [First Clear](https://first-clear.cristianlegendary.workers.dev) handles players, clear rates, leaderboards and sharing.
+</details>
 
-## Make one in five minutes
+## Share your build
 
-You need Node 22.22 or later and pnpm 11.
+Rebuild your own folder after testing examples. Select boss.zip at [Upload](https://first-clear.cristianlegendary.workers.dev/upload) to inspect it. For submission, [enable developer tools](https://first-clear.cristianlegendary.workers.dev/developer) and follow the site's availability and size limits. Passing a local check does not publish anything. Hosted checks, a creator clear on that version and human review are separate steps.
 
-```sh
-git clone https://github.com/nizswan/first-clear-sdk
-cd first-clear-sdk
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
-pnpm build        # bundles example/ into boss.zip and validates it
-pnpm test         # plays a clear, defeat and same-input replay in an opaque sandbox
-```
-
-Then upload `boss.zip` at [first-clear.cristianlegendary.workers.dev/upload](https://first-clear.cristianlegendary.workers.dev/upload).
-
-Start your own from a copy of `example` (Canvas) or a starter:
-
-| Starter | Build it with |
-| --- | --- |
-| Phaser, 2D | `pnpm build templates/phaser` |
-| Three.js, 3D | `pnpm build templates/three` |
-| Godot 4 | `pnpm build templates/godot` |
-
-### Eclipse Bell in Godot 4
+## Eclipse Bell in Godot 4
 
 Use the standard [Godot 4.8 editor](https://godotengine.org/download/) and its matching Web export templates. Put `godot` on PATH or set `GODOT` to the executable. If you use a standalone release template, set `GODOT_WEB_TEMPLATE` to the matching `web_nothreads_release.zip`. Run these commands from the SDK directory.
 
@@ -48,32 +97,38 @@ Use the exported `boss.zip`. The build runs in a temporary project copy. It repl
 ## The contract
 
 ```js
-import { sdk } from './sdk.js'
+import { sdk } from '../../sdk.js' // from fights/<id>/main.js
 
-sdk.start(({ seed, loadout }) => { /* begin the fight */ })
-sdk.ready()          // call once everything is loaded
-
-sdk.hit(5)           // the boss lost 5% of its health
-sdk.damage(34)       // the player lost 34% of theirs
-sdk.phase(2)         // phases go up one at a time, starting from 2
-sdk.inputLog(log)    // [[tick, code], ...], up to 4,000 entries, just before the end
-sdk.win()            // only after hits add up to exactly 100
-sdk.lose()
+// Connect these callbacks to your engine's actual gameplay events.
+sdk.start(options => {
+  startMyGame(options, {
+    progress: delta => sdk.hit(delta),
+    harm: delta => sdk.damage(delta),
+    stageChanged: number => sdk.phase(number),
+    finished: (won, log) => {
+      sdk.inputLog(log)
+      if (won) sdk.win()
+      else sdk.lose()
+    }
+  })
+})
+sdk.ready() // only after the game has loaded
 ```
 
-`boss.json` sits next to `index.html` and describes the fight. Copy the one in `example` and change every field.
+Provide your own startMyGame, or use [the Canvas adapter](templates/runtime.js). The start options include seed, loadout, hard, noTop and an optional replay. Only the host initiates an attempt.
 
-## What makes a fight good here
+`boss.json` sits next to `index.html` and describes the fight. Start from [a manifest](templates/drive/boss.json) and use [validator.js](validator.js) to check its fields.
 
-- Warn for at least 400 ms before anything can hurt. Show where it lands.
-- Give it two phases, and between 60 and 180 seconds.
-- Make every loss the player's own fault, and the restart instant.
-- Support keyboard and touch.
+- The host starts in phase 1. Stay there or advance by one per transition through 100. The archive checker looks for the full SDK interface even if no transition happens.
+- Send positive integer deltas. Only the winning side reaches 100. Send inputLog exactly once immediately before win or lose. The host accepts up to 2,048 events including ready, start and the log, excluding the result.
+- Input pairs use nondecreasing integer ticks from 0 and integer codes from −2,147,483,647 to 2,147,483,647. Limit the log to 4,000 pairs and 65,536 serialized characters. No input can be more than six ticks ahead of the host.
+- Set expectedSeconds to an integer from 1 to 180. A clear must take at least a quarter of that estimate. Finish within 10,800 host ticks (180 seconds) even on a losing run. Budget time for mistakes.
+- Design for keyboard and touch. A readable 400 ms warning is a good starting point. Aim for 60–180 seconds where that suits the idea. Neither a specific warning length nor a minimum of two phases is enforced by the archive validator.
 
 ## The rules the validator and the site enforce
 
 - Bosses run in a sandbox on a separate domain with no cookies, storage, parent page access or outside network. Bundle everything.
-- No inline scripts. The whole zip must be under 50 MB. The current preview accepts up to 45 files and 4 MB.
+- No inline scripts. The ZIP and expanded contents must each be under 50 MB with at most 300 files. The hosted fallback allows only 45 files and under 4 MB. Check the limit shown at Upload.
 - Use only work you made or that is CC0. List it in `credits`, and say how AI was used in `aiDisclosure`.
 - You have to beat your own boss before anyone else can play it. A person approves it after that.
 - Uploaded games stay unverified until a trusted server implementation can reproduce their results. An unverified boss can only drop Common rewards.
@@ -84,7 +139,7 @@ Red Orbit separates its 60 Hz simulation from rendering. Its transitions use cod
 
 The platform recognizes the exact reviewed Red Orbit build. It hashes every path and file, including the manifest, and uses its own copy of the reviewed rules to simulate the run. Setting `deterministic` does not grant verification. A modified build needs separate review and a matching server implementation before it can earn a Verified result. Use the frozen lockfile for reproducible builds. All uploads still require a creator clear and approval.
 
-MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) if a coding agent is doing the building.
+MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## Creator trophies
 

@@ -1,1 +1,22 @@
-{"name":"first-clear-sdk","type":"module","version":"0.1.0","exports":"./sdk.js","scripts":{"build":"node scripts/build.mjs","validate":"node scripts/validate.mjs","test":"node scripts/trophies.mjs && node scripts/test.mjs"},"dependencies":{"fflate":"^0.8.2","phaser":"^3.90.0","three":"^0.188.0","vite":"^8.0.0","playwright":"^1.66.1"}}
+{
+  "name": "first-clear-sdk",
+  "type": "module",
+  "version": "0.1.0",
+  "exports": "./sdk.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/contract-test.mjs && node scripts/trophies.mjs && node scripts/test.mjs",
+    "new": "node scripts/new.mjs",
+    "play": "node scripts/preview.mjs",
+    "test:starters": "node scripts/starters.mjs",
+    "test:preview": "node scripts/preview-test.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "phaser": "^3.90.0",
+    "three": "^0.188.0",
+    "vite": "^8.0.0",
+    "playwright": "^1.66.1"
+  }
+}

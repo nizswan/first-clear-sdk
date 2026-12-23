@@ -1,0 +1,29 @@
+{
+  "id": "tail-light",
+  "title": "Tail Light",
+  "hook": "Steal the convoy’s charge by driving through its open lane.",
+  "dimension": "3d",
+  "engine": "Canvas",
+  "entry": "index.html",
+  "expectedSeconds": 63,
+  "kitMode": "Locked",
+  "allowedItemTags": [],
+  "powerCap": 0,
+  "ageRating": "E",
+  "controls": "Steer with Left and Right or tap a lane. Cross the cyan arrows and avoid the barricades.",
+  "deterministic": true,
+  "credits": "First Clear Studio, original code and art",
+  "aiDisclosure": "Code and artwork created with AI assistance",
+  "trophies": [
+    {
+      "id": "return",
+      "name": "Full Circle",
+      "rule": "clear"
+    },
+    {
+      "id": "perfect",
+      "name": "No Scratches",
+      "rule": "flawless"
+    }
+  ]
+}

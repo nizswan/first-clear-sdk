@@ -7,3 +7,5 @@ dist
 
 .godot/
 export_credentials.cfg
+
+artifacts/
